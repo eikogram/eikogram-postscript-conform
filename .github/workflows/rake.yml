@@ -1,0 +1,31 @@
+name: rake
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ v* ]
+  pull_request:
+
+jobs:
+  rake:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest, macos-latest ]
+        ruby: [ '3.2', '3.3', '3.4', '4.0', '4.1' ]
+        # ruby/setup-ruby has no Ruby 4.1 build for Windows yet (ruby-builder
+        # ships 4.1 for Linux and macOS only), so that combination cannot run.
+        exclude:
+          - os: windows-latest
+            ruby: '4.1'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - run: bundle exec rake

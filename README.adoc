@@ -1,0 +1,58 @@
+= Eikogram::PostscriptConform
+
+The standalone conformance lens for PostScript/EPS: it checks a program
+against the PostScript grammar, its declared language level and the operator
+vocabulary, and renders the findings as
+https://github.com/claricle/lens_core[lens_core] diagnostics v1.
+
+The lens is a read-only view over the typed PostScript model of the
+link:https://github.com/eikogram/eikogram-postscript-ruby[eikogram-postscript]
+gem: it reads source and vocabulary through that format model and never
+modifies the document.
+
+== Installation
+
+[source,sh]
+----
+gem install eikogram-postscript-conform
+----
+
+== Usage
+
+[source,ruby]
+----
+require "eikogram/postscript_conform"
+
+report = Eikogram::PostscriptConform.validate(source, level: 2)
+
+report.valid                        # => false
+report.diagnostics.first.kind       # => "grammar"
+Eikogram::PostscriptConform::LensReport   # the LensCore diagnostics-v1 adapter
+----
+
++level:+ is the PostScript language level (1, 2 or 3) the program targets;
+without it the source's own +%%LanguageLevel+ header decides (Level 3 when
+absent or outside 1..3). +engine:+ selects the lexer: +:auto+, +:ruby+ or
++:native+.
+
+== Profiles
+
+The lens defines one profile family, +postscript-level-1+, +postscript-level-2+
+and +postscript-level-3+ (the target language level), and three requirement
+families:
+
+|===
+| Requirement ID | Meaning
+
+| +postscript.grammar.syntax+ | the source parses as PostScript
+| +postscript.level.operator-available+ | every operator exists at the target level
+| +postscript.vocabulary.known-name+ | a name is in the vocabulary or bound by +def+
+|===
+
+== Development
+
+[source,sh]
+----
+bundle install
+bundle exec rake     # rspec + rubocop
+----

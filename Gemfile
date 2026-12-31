@@ -7,7 +7,7 @@ gemspec
 gem "json_schemer", group: :test
 
 # Optional native engine (engine: :native); parsanol is not a runtime
-# dependency of eikogram-postscript. parsanol needs Ruby >= 3.2.
+# dependency of eikogram-ps. parsanol needs Ruby >= 3.2.
 gem "parsanol", ">= 1.5.15", install_if: -> { RUBY_VERSION >= "3.2" }
 
 gem "rake"

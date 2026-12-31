@@ -3,11 +3,11 @@
 require "spec_helper"
 require "json_schemer"
 require "open3"
-require "eikogram/postscript_conform/lens_report"
+require "eikogram/ps_conform/lens_report"
 
-RSpec.describe Eikogram::PostscriptConform::LensReport do
+RSpec.describe Eikogram::PsConform::LensReport do
   def validate(source, **options)
-    Eikogram::PostscriptConform.validate(source, engine: :ruby, **options)
+    Eikogram::PsConform.validate(source, engine: :ruby, **options)
   end
 
   {
@@ -41,10 +41,10 @@ RSpec.describe Eikogram::PostscriptConform::LensReport do
     names.each do |name, keyword|
       it "reports non-ASCII name #{name.inspect} with #{engine}" do
         skip "parsanol native engine unavailable" if engine == :native &&
-          !Eikogram::Postscript::Source::NativeEngine.available?
+          !Eikogram::Ps::Source::NativeEngine.available?
 
         source = "0 0 moveto #{name}".freeze
-        report = Eikogram::PostscriptConform.validate(source, engine: engine)
+        report = Eikogram::PsConform.validate(source, engine: engine)
 
         expect(report.valid).to be(true)
         expect(report.diagnostics.size).to eq(1)
@@ -75,7 +75,7 @@ RSpec.describe Eikogram::PostscriptConform::LensReport do
 
   let(:missing_dependency_script) do
     <<~RUBY
-      require "eikogram/postscript_conform"
+      require "eikogram/ps_conform"
       abort "eager LensCore load" if defined?(LensCore)
       module MissingLensCore
         def require(path)
@@ -84,13 +84,13 @@ RSpec.describe Eikogram::PostscriptConform::LensReport do
         end
       end
       Kernel.prepend(MissingLensCore)
-      Eikogram::Postscript.parse("0 0 moveto")
+      Eikogram::Ps.parse("0 0 moveto")
       begin
-        Eikogram::PostscriptConform.validate("0 0 moveto", engine: :ruby)
-      rescue Eikogram::PostscriptConform::Error => e
+        Eikogram::PsConform.validate("0 0 moveto", engine: :ruby)
+      rescue Eikogram::PsConform::Error => e
         puts e.message
       else
-        abort "expected Eikogram::PostscriptConform::Error"
+        abort "expected Eikogram::PsConform::Error"
       end
     RUBY
   end
@@ -100,11 +100,11 @@ RSpec.describe Eikogram::PostscriptConform::LensReport do
 
     expect(report.valid).to be(true)
     expect(report.producer.to_h).to eq(
-      "name" => "eikogram-postscript-conform",
-      "version" => Eikogram::PostscriptConform::VERSION,
+      "name" => "eikogram-ps-conform",
+      "version" => Eikogram::PsConform::VERSION,
     )
     expect(report.profile.id).to eq("postscript-level-1")
-    expect(report.profile.citations).to eq(Eikogram::PostscriptConform::LensCitations.profile(1))
+    expect(report.profile.citations).to eq(Eikogram::PsConform::LensCitations.profile(1))
     expect(report.summary).to eq("errors" => 0, "warnings" => 0, "infos" => 0)
     expect(report.to_h).not_to have_key("timestamp")
   end
@@ -119,7 +119,7 @@ RSpec.describe Eikogram::PostscriptConform::LensReport do
 
   it "preserves grammar messages and token positions in JSON-safe context" do
     original =
-      Eikogram::PostscriptConform::Validation::Grammar.check("{ unclosed").first
+      Eikogram::PsConform::Validation::Grammar.check("{ unclosed").first
     report = validate("{ unclosed", level: 2)
     diagnostic = report.diagnostics.first
 
@@ -133,11 +133,11 @@ RSpec.describe Eikogram::PostscriptConform::LensReport do
   end
 
   it "converts symbols recursively while retaining unknown coordinates" do
-    diagnostic = Eikogram::PostscriptConform::Diagnostic.new(
+    diagnostic = Eikogram::PsConform::Diagnostic.new(
       kind: :grammar, severity: :error, message: "syntax error",
       rule: :main, expected: [:name, { token: :close }]
     )
-    internal = Eikogram::PostscriptConform::Validation::Report.new(
+    internal = Eikogram::PsConform::Validation::Report.new(
       diagnostics: [diagnostic],
     )
     report = described_class.call(internal, level: 3, engine: :native)
@@ -163,8 +163,8 @@ RSpec.describe Eikogram::PostscriptConform::LensReport do
 
     errors.each do |diagnostic|
       keyword = diagnostic.context.fetch("keyword")
-      entry = Eikogram::Postscript::Model::Vocabulary.entry(keyword)
-      expect(diagnostic.citations).to eq([Eikogram::PostscriptConform::LensCitations.entry(entry)])
+      entry = Eikogram::Ps::Model::Vocabulary.entry(keyword)
+      expect(diagnostic.citations).to eq([Eikogram::PsConform::LensCitations.entry(entry)])
       expect(diagnostic.citations.first.label).to include("PLRM 3rd ed.")
       expect(diagnostic.remediation)
         .to eq("declare %%LanguageLevel: #{entry.level} or remove #{keyword}")
@@ -183,19 +183,19 @@ RSpec.describe Eikogram::PostscriptConform::LensReport do
   end
 
   it "adapts Guide entries using the existing Guide citation policy" do
-    entry = Eikogram::Postscript::Model::Vocabulary.entry("moveto")
-    diagnostic = Eikogram::PostscriptConform::Diagnostic.new(
+    entry = Eikogram::Ps::Model::Vocabulary.entry("moveto")
+    diagnostic = Eikogram::PsConform::Diagnostic.new(
       kind: :level, severity: :error,
       message: "example level finding", entry: entry
     )
-    internal = Eikogram::PostscriptConform::Validation::Report.new(
+    internal = Eikogram::PsConform::Validation::Report.new(
       diagnostics: [diagnostic],
     )
     report = described_class.call(internal, level: 1, engine: :ruby)
 
     expect(entry.source).to eq(:guide)
     expect(report.diagnostics.first.citations)
-      .to eq([Eikogram::PostscriptConform::LensCitations.entry(entry)])
+      .to eq([Eikogram::PsConform::LensCitations.entry(entry)])
     expect(report.diagnostics.first.citations.first.label)
       .to include("PostScript Language Guide")
   end

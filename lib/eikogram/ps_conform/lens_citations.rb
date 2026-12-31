@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 require "lens_core"
-require "eikogram/postscript"
+require "eikogram/ps"
 
 module Eikogram
-  module PostscriptConform
+  module PsConform
     # Citations for the PostScript language level profile: the PLRM and the
     # PostScript Language Guide pages the vocabulary was built from.
     module LensCitations
@@ -42,12 +42,12 @@ module Eikogram
         private
 
         def override_uri
-          "https://github.com/eikogram/eikogram-postscript-ruby/blob/" \
-            "v#{Eikogram::Postscript::VERSION}/data/operator_overrides.yml"
+          "https://github.com/eikogram/eikogram-ps-ruby/blob/" \
+            "v#{Eikogram::Ps::VERSION}/data/operator_overrides.yml"
         end
 
         def override_reason(keyword)
-          vocabulary = Eikogram::Postscript::Model::Vocabulary
+          vocabulary = Eikogram::Ps::Model::Vocabulary
           File.open(vocabulary::OVERRIDES) do |file|
             operators = YAML.safe_load(file).fetch("operators")
             operators.fetch(keyword).fetch("reason")
@@ -55,7 +55,7 @@ module Eikogram
         end
 
         def guide_uri(keyword)
-          vocabulary = Eikogram::Postscript::Model::Vocabulary
+          vocabulary = Eikogram::Ps::Model::Vocabulary
           metadata = File.open(vocabulary::GUIDE) do |file|
             YAML.safe_load(file).fetch("guide")
           end

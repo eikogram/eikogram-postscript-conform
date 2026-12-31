@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Eikogram
-  module PostscriptConform
+  module PsConform
     # Combines source and model checks, stopping at invalid grammar.
     module Validator
       class << self
@@ -17,7 +17,7 @@ module Eikogram
         private
 
         def source_engine_available?
-          Eikogram::Postscript::Source::NativeEngine.available?
+          Eikogram::Ps::Source::NativeEngine.available?
         end
 
         def validation_report(source, level, engine)
@@ -27,7 +27,7 @@ module Eikogram
                     level || 3]
           end
 
-          program = Eikogram::Postscript::Source.parse(source, engine: engine)
+          program = Eikogram::Ps::Source.parse(source, engine: engine)
           level = resolved_level(program, level)
           diagnostics = level_diagnostics(program, level)
           diagnostics.concat(unknown_diagnostics(program))
@@ -57,7 +57,7 @@ module Eikogram
               code: :level, kind: :level, severity: :error,
               message: "#{violation.keyword} is Level #{violation.level}; " \
                        "this program targets Level #{level}",
-              entry: Eikogram::Postscript::Model::Vocabulary.entry(
+              entry: Eikogram::Ps::Model::Vocabulary.entry(
                 violation.keyword,
               )
             )

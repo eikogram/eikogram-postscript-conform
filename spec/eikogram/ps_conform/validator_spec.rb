@@ -2,9 +2,9 @@
 
 require "spec_helper"
 
-RSpec.describe Eikogram::PostscriptConform::Validator do
+RSpec.describe Eikogram::PsConform::Validator do
   def validate(source, **options)
-    Eikogram::PostscriptConform.validate(source, engine: :ruby, **options)
+    Eikogram::PsConform.validate(source, engine: :ruby, **options)
   end
 
   it "reports a level error with its keyword, required level and target" do
@@ -66,11 +66,11 @@ RSpec.describe Eikogram::PostscriptConform::Validator do
   end
 
   it "returns only grammar diagnostics without running model checks" do
-    levels = Eikogram::PostscriptConform::Validation::Levels
-    vocabulary = Eikogram::PostscriptConform::Validation::Vocabulary
+    levels = Eikogram::PsConform::Validation::Levels
+    vocabulary = Eikogram::PsConform::Validation::Vocabulary
     allow(levels).to receive(:violations)
     allow(vocabulary).to receive(:unknown_names).and_call_original
-    token = Eikogram::Postscript.tokenize("{ unclosed", engine: :ruby).first
+    token = Eikogram::Ps.tokenize("{ unclosed", engine: :ruby).first
     report = validate("{ unclosed", level: 1)
 
     expect(levels).not_to have_received(:violations)
@@ -110,26 +110,26 @@ RSpec.describe Eikogram::PostscriptConform::Validator do
   end
 
   it "falls back to Ruby by default when native is unavailable" do
-    native_engine = Eikogram::Postscript::Source::NativeEngine
-    native_lexer = Eikogram::Postscript::Source::NativeLexer
+    native_engine = Eikogram::Ps::Source::NativeEngine
+    native_lexer = Eikogram::Ps::Source::NativeLexer
     allow(native_engine).to receive(:available?).and_return(false)
     allow(native_lexer).to receive(:tokenize).and_call_original
 
-    expect(Eikogram::PostscriptConform.validate("0 0 moveto").valid).to be(true)
+    expect(Eikogram::PsConform.validate("0 0 moveto").valid).to be(true)
     expect(native_lexer).not_to have_received(:tokenize)
   end
 
   it "selects native for both grammar and model parsing when available" do
-    native_engine = Eikogram::Postscript::Source::NativeEngine
-    native_lexer = Eikogram::Postscript::Source::NativeLexer
-    grammar = Eikogram::PostscriptConform::Validation::Grammar
+    native_engine = Eikogram::Ps::Source::NativeEngine
+    native_lexer = Eikogram::Ps::Source::NativeLexer
+    grammar = Eikogram::PsConform::Validation::Grammar
     allow(native_engine).to receive(:available?).and_return(true)
     allow(grammar).to receive(:check)
       .with("shfill", engine: :native).and_return([])
     allow(native_lexer).to receive(:tokenize)
-      .with("shfill").and_return(Eikogram::Postscript.tokenize("shfill"))
+      .with("shfill").and_return(Eikogram::Ps.tokenize("shfill"))
 
-    report = Eikogram::PostscriptConform.validate("shfill", level: 1)
+    report = Eikogram::PsConform.validate("shfill", level: 1)
     expect(report.diagnostics.first.kind).to eq("level")
     expect(grammar).to have_received(:check)
       .with("shfill", engine: :native).once
@@ -137,7 +137,7 @@ RSpec.describe Eikogram::PostscriptConform::Validator do
   end
 
   it "honors explicit Ruby without probing native availability" do
-    native_engine = Eikogram::Postscript::Source::NativeEngine
+    native_engine = Eikogram::Ps::Source::NativeEngine
     allow(native_engine).to receive(:available?).and_call_original
 
     expect(validate("").valid).to be(true)
@@ -145,17 +145,17 @@ RSpec.describe Eikogram::PostscriptConform::Validator do
   end
 
   it "raises when an explicitly requested native engine is unavailable" do
-    native_engine = Eikogram::Postscript::Source::NativeEngine
-    unavailable = Eikogram::Postscript::NativeEngineUnavailable
+    native_engine = Eikogram::Ps::Source::NativeEngine
+    unavailable = Eikogram::Ps::NativeEngineUnavailable
     allow(native_engine).to receive(:parse)
       .and_raise(unavailable, "native unavailable")
 
-    expect { Eikogram::PostscriptConform.validate("shfill", engine: :native) }
+    expect { Eikogram::PsConform.validate("shfill", engine: :native) }
       .to raise_error(unavailable)
   end
 
   it "rejects unknown engines" do
-    expect { Eikogram::PostscriptConform.validate("", engine: :invalid) }
+    expect { Eikogram::PsConform.validate("", engine: :invalid) }
       .to raise_error(ArgumentError, /unknown engine/)
   end
 end

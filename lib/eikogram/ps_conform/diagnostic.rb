@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Eikogram
-  module PostscriptConform
+  module PsConform
     # A grammar, language-level, or unknown-name finding. Severity is
     # :error or :warning; source locations and vocabulary entry may be nil.
     Diagnostic = Struct.new(:code, :kind, :severity, :message, :offset,

@@ -2,7 +2,7 @@
 
 require "spec_helper"
 
-RSpec.describe Eikogram::PostscriptConform::Validation::Grammar do
+RSpec.describe Eikogram::PsConform::Validation::Grammar do
   {
     "{ unclosed" => [0, 1, "unbalanced procedure braces"],
     "(unterminated" => [0, 1, "unterminated string literal"],
@@ -14,7 +14,7 @@ RSpec.describe Eikogram::PostscriptConform::Validation::Grammar do
       diagnostics = described_class.check(source)
 
       expect(diagnostics.size).to eq(1)
-      expect(diagnostics.first).to be_a(Eikogram::PostscriptConform::Diagnostic)
+      expect(diagnostics.first).to be_a(Eikogram::PsConform::Diagnostic)
       expect(diagnostics.first.to_h).to include(
         code: :syntax, kind: :grammar, severity: :error, message: message,
         offset: offset, line: 1, column: column, rule: nil, expected: []
@@ -36,9 +36,9 @@ RSpec.describe Eikogram::PostscriptConform::Validation::Grammar do
   end
 
   it "retains unknown positions on parse errors" do
-    allow(Eikogram::Postscript::Source).to receive(:parse).with("",
-                                                                engine: :ruby)
-      .and_raise(Eikogram::Postscript::ParseError.new("unknown position"))
+    allow(Eikogram::Ps::Source).to receive(:parse).with("",
+                                                        engine: :ruby)
+      .and_raise(Eikogram::Ps::ParseError.new("unknown position"))
 
     expect(described_class.check("").first.to_h).to include(
       message: "unknown position", offset: nil, line: nil, column: nil,
@@ -53,7 +53,7 @@ RSpec.describe Eikogram::PostscriptConform::Validation::Grammar do
   describe "native diagnostics" do
     before do
       skip "parsanol native engine unavailable" unless
-        Eikogram::Postscript::Source::NativeEngine.available?
+        Eikogram::Ps::Source::NativeEngine.available?
     end
 
     {
@@ -67,7 +67,7 @@ RSpec.describe Eikogram::PostscriptConform::Validation::Grammar do
         diagnostics = described_class.check(source, engine: :native)
 
         expect(diagnostics.size).to eq(1)
-        expect(diagnostics.first).to be_a(Eikogram::PostscriptConform::Diagnostic)
+        expect(diagnostics.first).to be_a(Eikogram::PsConform::Diagnostic)
         expect(diagnostics.first.to_h).to include(
           code: :syntax, kind: :grammar, severity: :error,
           offset: offset, line: 1, column: offset + 1,
@@ -129,7 +129,7 @@ RSpec.describe Eikogram::PostscriptConform::Validation::Grammar do
   end
 
   it "uses Ruby diagnostics in auto mode when native is unavailable" do
-    allow(Eikogram::Postscript::Source::NativeEngine).to receive(:available?)
+    allow(Eikogram::Ps::Source::NativeEngine).to receive(:available?)
       .and_return(false)
 
     expect(described_class.check("{ unclosed", engine: :auto))
@@ -137,12 +137,12 @@ RSpec.describe Eikogram::PostscriptConform::Validation::Grammar do
   end
 
   it "propagates native availability errors" do
-    allow(Eikogram::Postscript::Source::NativeEngine).to receive(:diagnose)
-      .and_raise(Eikogram::Postscript::NativeEngineUnavailable,
+    allow(Eikogram::Ps::Source::NativeEngine).to receive(:diagnose)
+      .and_raise(Eikogram::Ps::NativeEngineUnavailable,
                  "native unavailable")
 
     expect { described_class.check("", engine: :native) }
-      .to raise_error(Eikogram::Postscript::NativeEngineUnavailable,
+      .to raise_error(Eikogram::Ps::NativeEngineUnavailable,
                       "native unavailable")
   end
 end

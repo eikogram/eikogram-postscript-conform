@@ -1,4 +1,4 @@
-= Eikogram::PostscriptConform
+= Eikogram::PsConform
 
 The standalone conformance lens for PostScript/EPS: it checks a program
 against the PostScript grammar, its declared language level and the operator
@@ -6,7 +6,7 @@ vocabulary, and renders the findings as
 https://github.com/claricle/lens_core[lens_core] diagnostics v1.
 
 The lens is a read-only view over the typed PostScript model of the
-link:https://github.com/eikogram/eikogram-postscript-ruby[eikogram-postscript]
+link:https://github.com/eikogram/eikogram-ps-ruby[eikogram-ps]
 gem: it reads source and vocabulary through that format model and never
 modifies the document.
 
@@ -14,20 +14,20 @@ modifies the document.
 
 [source,sh]
 ----
-gem install eikogram-postscript-conform
+gem install eikogram-ps-conform
 ----
 
 == Usage
 
 [source,ruby]
 ----
-require "eikogram/postscript_conform"
+require "eikogram/ps_conform"
 
-report = Eikogram::PostscriptConform.validate(source, level: 2)
+report = Eikogram::PsConform.validate(source, level: 2)
 
 report.valid                        # => false
 report.diagnostics.first.kind       # => "grammar"
-Eikogram::PostscriptConform::LensReport   # the LensCore diagnostics-v1 adapter
+Eikogram::PsConform::LensReport   # the LensCore diagnostics-v1 adapter
 ----
 
 +level:+ is the PostScript language level (1, 2 or 3) the program targets;

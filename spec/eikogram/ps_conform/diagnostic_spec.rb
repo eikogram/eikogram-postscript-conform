@@ -2,8 +2,8 @@
 
 require "spec_helper"
 
-RSpec.describe Eikogram::PostscriptConform::Diagnostic do
-  let(:entry) { Eikogram::Postscript::Model::Vocabulary.entry("shfill") }
+RSpec.describe Eikogram::PsConform::Diagnostic do
+  let(:entry) { Eikogram::Ps::Model::Vocabulary.entry("shfill") }
   let(:attributes) do
     { code: :unsupported_level, kind: :level, severity: :error,
       message: "shfill requires level 3", offset: 10, line: 2, column: 4,
@@ -52,15 +52,15 @@ RSpec.describe Eikogram::PostscriptConform::Diagnostic do
     expect { described_class.new(:invalid) }.to raise_error(ArgumentError)
   end
 
-  describe Eikogram::PostscriptConform::Validation::Report do
+  describe Eikogram::PsConform::Validation::Report do
     let(:error) do
-      Eikogram::PostscriptConform::Diagnostic.new(
+      Eikogram::PsConform::Diagnostic.new(
         code: :syntax, kind: :grammar, severity: :error,
         message: "Expected a name"
       )
     end
     let(:warning) do
-      Eikogram::PostscriptConform::Diagnostic.new(
+      Eikogram::PsConform::Diagnostic.new(
         code: :unknown_name, kind: :unknown_name, severity: :warning,
         message: "Unknown name"
       )

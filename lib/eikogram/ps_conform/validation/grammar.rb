@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
-require "eikogram/postscript"
+require "eikogram/ps"
 
 module Eikogram
-  module PostscriptConform
+  module PsConform
     module Validation
       # Converts Ruby parse failures or native PARG failures into diagnostics.
       module Grammar
         # The format model's source layer: the lens reads PostScript through
         # the format model, never parses on its own.
-        SOURCE = Eikogram::Postscript::Source
-        PARSE_ERROR = Eikogram::Postscript::ParseError
+        SOURCE = Eikogram::Ps::Source
+        PARSE_ERROR = Eikogram::Ps::ParseError
         private_constant :SOURCE, :PARSE_ERROR
 
         class << self

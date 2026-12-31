@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Eikogram
-  module PostscriptConform
+  module PsConform
     module Validation
       # An immutable collection of validation findings in source order.
       class Report

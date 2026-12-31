@@ -3,10 +3,10 @@
 require "spec_helper"
 require "json"
 
-RSpec.describe Eikogram::PostscriptConform::Validator do
+RSpec.describe Eikogram::PsConform::Validator do
   # The PARG corpus ships with the PostScript format model gem.
   path = File.join(
-    Gem.loaded_specs.fetch("eikogram-postscript").full_gem_path,
+    Gem.loaded_specs.fetch("eikogram-ps").full_gem_path,
     "grammars", "postscript.json"
   )
   corpus = JSON.parse(File.read(path)).fetch("tests")
@@ -22,11 +22,11 @@ RSpec.describe Eikogram::PostscriptConform::Validator do
 
       engines.each do |engine|
         it "validates with #{engine}" do
-          if engine == :native && !Eikogram::Postscript::Source::NativeEngine.available?
+          if engine == :native && !Eikogram::Ps::Source::NativeEngine.available?
             skip "parsanol native engine unavailable"
           end
 
-          report = Eikogram::PostscriptConform.validate(source, engine: engine)
+          report = Eikogram::PsConform.validate(source, engine: engine)
           diagnostics = report.diagnostics
           grammar = diagnostics.select do |diagnostic|
             diagnostic.kind == "grammar"
@@ -41,10 +41,10 @@ RSpec.describe Eikogram::PostscriptConform::Validator do
 
       it "matches accepted reports and rejected diagnostic shapes" do
         skip "parsanol native engine unavailable" unless
-          Eikogram::Postscript::Source::NativeEngine.available?
+          Eikogram::Ps::Source::NativeEngine.available?
 
-        ruby = Eikogram::PostscriptConform.validate(source, engine: :ruby)
-        native = Eikogram::PostscriptConform.validate(source, engine: :native)
+        ruby = Eikogram::PsConform.validate(source, engine: :ruby)
+        native = Eikogram::PsConform.validate(source, engine: :native)
 
         if test.fetch("kind") == "accept"
           expect(native.to_h).to eq(ruby.to_h)
@@ -58,7 +58,7 @@ RSpec.describe Eikogram::PostscriptConform::Validator do
   end
 
   def expect_grammar_finding(diagnostic, source, engine)
-    grammar = Eikogram::PostscriptConform::Validation::Grammar
+    grammar = Eikogram::PsConform::Validation::Grammar
     original = grammar.check(source, engine: engine).first
     context = original.to_h.slice(:line, :column, :offset, :rule, :expected)
       .transform_keys(&:to_s).merge("engine" => engine.to_s)

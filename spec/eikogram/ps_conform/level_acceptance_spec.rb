@@ -13,15 +13,15 @@ require "spec_helper"
 # rubocop:disable-next RSpec/DescribeClass
 RSpec.describe "postscript language level acceptance" do
   let(:source) { "0 0 moveto shfill" }
-  let(:ruby_program) { Eikogram::Postscript.parse(source, engine: :ruby) }
+  let(:ruby_program) { Eikogram::Ps.parse(source, engine: :ruby) }
   let(:expected_violations) do
-    [Eikogram::PostscriptConform::LevelViolation.new(keyword: "shfill",
-                                                     level: 3)]
+    [Eikogram::PsConform::LevelViolation.new(keyword: "shfill",
+                                             level: 3)]
   end
 
   def violations(program, level)
-    Eikogram::PostscriptConform::Validation::Levels.violations(program,
-                                                               level: level)
+    Eikogram::PsConform::Validation::Levels.violations(program,
+                                                       level: level)
   end
 
   context "with the Ruby engine" do
@@ -41,10 +41,10 @@ RSpec.describe "postscript language level acceptance" do
   end
 
   context "with the native engine" do
-    let(:native_program) { Eikogram::Postscript.parse(source, engine: :native) }
+    let(:native_program) { Eikogram::Ps.parse(source, engine: :native) }
 
     before do
-      unless Eikogram::Postscript::Source::NativeEngine.available?
+      unless Eikogram::Ps::Source::NativeEngine.available?
         skip "native engine not available"
       end
     end
@@ -54,8 +54,8 @@ RSpec.describe "postscript language level acceptance" do
     end
 
     it "serializes identically to the Ruby program" do
-      expect(Eikogram::Postscript.serialize(native_program))
-        .to eq(Eikogram::Postscript.serialize(ruby_program))
+      expect(Eikogram::Ps.serialize(native_program))
+        .to eq(Eikogram::Ps.serialize(ruby_program))
     end
 
     [1, 2, 3].each do |level|

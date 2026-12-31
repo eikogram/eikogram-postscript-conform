@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "eikogram/postscript_conform"
+require "eikogram/ps_conform"
 
 RSpec.configure do |config|
   config.example_status_persistence_file_path = ".rspec_status"
@@ -9,5 +9,5 @@ RSpec.configure do |config|
     c.syntax = :expect
   end
   # Operator classes register their keywords when loaded.
-  config.before(:suite) { Eikogram::Postscript::Model::Operators.load_all! }
+  config.before(:suite) { Eikogram::Ps::Model::Operators.load_all! }
 end

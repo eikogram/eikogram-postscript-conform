@@ -2,14 +2,14 @@
 
 require "spec_helper"
 
-RSpec.describe Eikogram::PostscriptConform::Validation::Vocabulary do
+RSpec.describe Eikogram::PsConform::Validation::Vocabulary do
   def unknown_names(source)
-    described_class.unknown_names(Eikogram::Postscript.parse(source))
+    described_class.unknown_names(Eikogram::Ps.parse(source))
   end
 
   def procedure(keyword)
-    Eikogram::Postscript::Model::Literals::Procedure.new(
-      [Eikogram::Postscript::Model::UnknownOperator.new(keyword: keyword)],
+    Eikogram::Ps::Model::Literals::Procedure.new(
+      [Eikogram::Ps::Model::UnknownOperator.new(keyword: keyword)],
     )
   end
 
@@ -44,20 +44,20 @@ RSpec.describe Eikogram::PostscriptConform::Validation::Vocabulary do
     # Like Levels, build dictionaries directly: the parser does not put
     # dictionary literals into Program#body.
     it "walks dictionary keys before values in insertion order" do
-      dictionary = Eikogram::Postscript::Model::Literals::Dictionary.new(
+      dictionary = Eikogram::Ps::Model::Literals::Dictionary.new(
         procedure("foo") => procedure("bar"),
         "plain_key" => procedure("baz"),
       )
-      program = Eikogram::Postscript::Model::Program.new(body: [dictionary])
+      program = Eikogram::Ps::Model::Program.new(body: [dictionary])
 
       expect(described_class.unknown_names(program)).to eq(%w[foo bar baz])
     end
 
     it "allows vocabulary entries without registered operator classes" do
       body = %w[shfill moveto].map do |keyword|
-        Eikogram::Postscript::Model::UnknownOperator.new(keyword: keyword)
+        Eikogram::Ps::Model::UnknownOperator.new(keyword: keyword)
       end
-      program = Eikogram::Postscript::Model::Program.new(body: body)
+      program = Eikogram::Ps::Model::Program.new(body: body)
 
       expect(described_class.unknown_names(program)).to eq([])
     end

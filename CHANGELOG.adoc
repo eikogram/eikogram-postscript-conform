@@ -3,6 +3,6 @@
 == 0.1.0 (2026-12-29)
 
 * Initial release: standalone PostScript/EPS conformance lens extracted
-  from eikogram-postscript. Validates grammar (Ruby lexer or native PARG
+  from eikogram-ps. Validates grammar (Ruby lexer or native PARG
   engine), language level 1..3 and operator vocabulary, and renders the
-  findings as lens_core diagnostics v1 (+Eikogram::PostscriptConform.validate+).
+  findings as lens_core diagnostics v1 (+Eikogram::PsConform.validate+).

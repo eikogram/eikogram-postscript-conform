@@ -8,14 +8,14 @@ begin
 rescue LoadError
   lens_core_available = false
 else
-  require "eikogram/postscript_conform/lens_citations"
+  require "eikogram/ps_conform/lens_citations"
   lens_core_available = true
 end
 
-RSpec.describe "Eikogram::PostscriptConform::LensCitations",
+RSpec.describe "Eikogram::PsConform::LensCitations",
                skip: !lens_core_available do
-  let(:citations) { Eikogram::PostscriptConform::LensCitations }
-  let(:vocabulary) { Eikogram::Postscript::Model::Vocabulary }
+  let(:citations) { Eikogram::PsConform::LensCitations }
+  let(:vocabulary) { Eikogram::Ps::Model::Vocabulary }
   let(:override_metadata) do
     YAML.safe_load_file(vocabulary::OVERRIDES).fetch("operators")
   end
@@ -78,8 +78,8 @@ RSpec.describe "Eikogram::PostscriptConform::LensCitations",
 
       expect(entry.source).to eq(:override)
       expect(citation.uri).to eq(
-        "https://github.com/eikogram/eikogram-postscript-ruby/blob/" \
-        "v#{Eikogram::Postscript::VERSION}/data/operator_overrides.yml",
+        "https://github.com/eikogram/eikogram-ps-ruby/blob/" \
+        "v#{Eikogram::Ps::VERSION}/data/operator_overrides.yml",
       )
       expect(citation.label).to include(
         keyword, "PLRM 3rd ed.: LanguageLevel #{entry.level}"
@@ -95,8 +95,8 @@ RSpec.describe "Eikogram::PostscriptConform::LensCitations",
     overrides.each do |entry|
       citation = citations.entry(entry)
       expect(citation.uri).to eq(
-        "https://github.com/eikogram/eikogram-postscript-ruby/blob/" \
-        "v#{Eikogram::Postscript::VERSION}/data/operator_overrides.yml",
+        "https://github.com/eikogram/eikogram-ps-ruby/blob/" \
+        "v#{Eikogram::Ps::VERSION}/data/operator_overrides.yml",
       )
       expect(citation.label).to include(
         entry.keyword, "LanguageLevel #{entry.level}",
@@ -106,10 +106,10 @@ RSpec.describe "Eikogram::PostscriptConform::LensCitations",
   end
 
   it "uses the gem version when constructing override citations" do
-    stub_const("Eikogram::Postscript::VERSION", "1.2.3")
+    stub_const("Eikogram::Ps::VERSION", "1.2.3")
 
     expect(citations.entry(vocabulary.entry("currentglobal")).uri).to eq(
-      "https://github.com/eikogram/eikogram-postscript-ruby/blob/" \
+      "https://github.com/eikogram/eikogram-ps-ruby/blob/" \
       "v1.2.3/data/operator_overrides.yml",
     )
   end

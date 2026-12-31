@@ -2,20 +2,20 @@
 
 require "spec_helper"
 
-RSpec.describe Eikogram::PostscriptConform::Validation::Levels do
+RSpec.describe Eikogram::PsConform::Validation::Levels do
   def violations(source, level:)
-    described_class.violations(Eikogram::Postscript.parse(source), level: level)
+    described_class.violations(Eikogram::Ps.parse(source), level: level)
   end
 
   def violation(keyword, level)
-    Eikogram::PostscriptConform::LevelViolation.new(keyword: keyword,
-                                                    level: level)
+    Eikogram::PsConform::LevelViolation.new(keyword: keyword,
+                                            level: level)
   end
 
   def procedure(*keywords)
-    Eikogram::Postscript::Model::Literals::Procedure.new(
+    Eikogram::Ps::Model::Literals::Procedure.new(
       keywords.map do |k|
-        Eikogram::Postscript::Model::UnknownOperator.new(keyword: k)
+        Eikogram::Ps::Model::UnknownOperator.new(keyword: k)
       end,
     )
   end
@@ -26,19 +26,19 @@ RSpec.describe Eikogram::PostscriptConform::Validation::Levels do
       let(:source) { "%!PS\n%%LanguageLevel: 1\n#{body}" }
 
       it "uses the header language level" do
-        expect(described_class.violations(Eikogram::Postscript.parse(source)))
+        expect(described_class.violations(Eikogram::Ps.parse(source)))
           .to eq([violation("setpagedevice", 2)])
       end
 
       it "defaults to level 3 when the header level is absent" do
         source = "%!PS\n#{body}"
 
-        program = Eikogram::Postscript.parse(source)
+        program = Eikogram::Ps.parse(source)
         expect(described_class.violations(program)).to eq([])
       end
 
       it "allows an explicit level to override the header" do
-        expect(described_class.violations(Eikogram::Postscript.parse(source),
+        expect(described_class.violations(Eikogram::Ps.parse(source),
                                           level: 3))
           .to eq([])
       end
@@ -46,7 +46,7 @@ RSpec.describe Eikogram::PostscriptConform::Validation::Levels do
       it "ignores an out-of-range header level" do
         source = "%!PS\n%%LanguageLevel: 4\nshfill\n"
 
-        program = Eikogram::Postscript.parse(source)
+        program = Eikogram::Ps.parse(source)
         expect(described_class.violations(program)).to eq([])
       end
     end
@@ -83,11 +83,11 @@ RSpec.describe Eikogram::PostscriptConform::Validation::Levels do
     # The parser never puts a << >> literal into Program#body, so the
     # dictionary is built directly.
     it "walks dictionary keys before values in insertion order" do
-      dictionary = Eikogram::Postscript::Model::Literals::Dictionary.new(
+      dictionary = Eikogram::Ps::Model::Literals::Dictionary.new(
         procedure("shfill") => procedure("rectfill"),
         "plain_key" => procedure("shfill"),
       )
-      program = Eikogram::Postscript::Model::Program.new(body: [dictionary])
+      program = Eikogram::Ps::Model::Program.new(body: [dictionary])
 
       expect(described_class.violations(program, level: 1)).to eq(
         [violation("shfill", 3), violation("rectfill", 2),

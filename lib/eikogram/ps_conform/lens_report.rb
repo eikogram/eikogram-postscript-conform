@@ -3,15 +3,15 @@
 begin
   require "lens_core"
 rescue LoadError => e
-  raise Eikogram::PostscriptConform::Error,
-        "Eikogram::PostscriptConform.validate requires lens_core and " \
+  raise Eikogram::PsConform::Error,
+        "Eikogram::PsConform.validate requires lens_core and " \
         "Ruby >= 3.1: #{e.message}"
 end
 
-require "eikogram/postscript_conform/lens_citations"
+require "eikogram/ps_conform/lens_citations"
 
 module Eikogram
-  module PostscriptConform
+  module PsConform
     # Adapts the internal validation findings to LensCore diagnostics v1.
     module LensReport
       REQUIREMENTS = {
@@ -25,7 +25,7 @@ module Eikogram
           citations = LensCitations.profile(level)
           LensCore::Report.new(
             producer: LensCore::Producer.new(
-              name: "eikogram-postscript-conform", version: VERSION,
+              name: "eikogram-ps-conform", version: VERSION,
             ),
             profile: LensCore::Profile.new(id: "postscript-level-#{level}",
                                            citations: citations),

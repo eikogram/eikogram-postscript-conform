@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Eikogram
-  module PostscriptConform
+  module PsConform
     module Validation
       # Finds operators that need a newer PostScript language level than
       # the target level. An operator's level is the first level that has
@@ -46,7 +46,7 @@ module Eikogram
           end
 
           def walk(node, level, result)
-            if node.is_a?(Eikogram::Postscript::Model::Operator)
+            if node.is_a?(Eikogram::Ps::Model::Operator)
               check(node, level, result)
             else
               children(node).each { |child| walk(child, level, result) }
@@ -66,11 +66,11 @@ module Eikogram
 
           def children(node)
             case node
-            when Eikogram::Postscript::Model::Literals::Procedure
+            when Eikogram::Ps::Model::Literals::Procedure
               node.body
-            when Eikogram::Postscript::Model::Literals::ArrayLiteral
+            when Eikogram::Ps::Model::Literals::ArrayLiteral
               node.elements
-            when Eikogram::Postscript::Model::Literals::Dictionary
+            when Eikogram::Ps::Model::Literals::Dictionary
               node.entries.to_a.flatten(1)
             else []
             end

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Eikogram
-  module PostscriptConform
+  module PsConform
     module Validation
       # Finds names absent from the vocabulary and the program's def bindings.
       # This is a static check: bindings anywhere in the body are considered,
@@ -19,13 +19,13 @@ module Eikogram
 
           def walk(node, names, bindings)
             case node
-            when Eikogram::Postscript::Model::UnknownOperator
-              unless Eikogram::Postscript::Model::Vocabulary.entry(node.keyword)
+            when Eikogram::Ps::Model::UnknownOperator
+              unless Eikogram::Ps::Model::Vocabulary.entry(node.keyword)
                 names[node.keyword] = true
               end
-            when Eikogram::Postscript::Model::Operators::Dictionary::Def
+            when Eikogram::Ps::Model::Operators::Dictionary::Def
               key = node.key
-              if key.is_a?(Eikogram::Postscript::Model::Literals::Name)
+              if key.is_a?(Eikogram::Ps::Model::Literals::Name)
                 bindings[key.value] = true
               end
             else
@@ -35,11 +35,11 @@ module Eikogram
 
           def children(node)
             case node
-            when Eikogram::Postscript::Model::Literals::Procedure
+            when Eikogram::Ps::Model::Literals::Procedure
               node.body
-            when Eikogram::Postscript::Model::Literals::ArrayLiteral
+            when Eikogram::Ps::Model::Literals::ArrayLiteral
               node.elements
-            when Eikogram::Postscript::Model::Literals::Dictionary
+            when Eikogram::Ps::Model::Literals::Dictionary
               node.entries.to_a.flatten(1)
             else []
             end
